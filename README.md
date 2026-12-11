@@ -35,6 +35,55 @@
 
 ---
 
+## 🔬 실제 제작 과정 상세 안내 (Step-by-Step Making-Of)
+
+이 프로젝트의 기본 프리셋 2종은 **나노바나나 3의 원클릭 투명 레이어(Native Alpha) 분리 없이**, 아래 5단계 파이프라인을 거쳐 제작했습니다.
+
+### Step 1 · 파츠별 그린스크린(`#00FF00`) 원본 생성
+처음부터 3D 공간의 앞·중간·뒤 역할에 맞춰 **배경 1장 + 초록 크로마키(`#00FF00`) 파츠 3장**을 따로 생성했습니다. (구도 설계: 배경 정중앙 소실점 비우기 · 링 가운데 크게 비우기 · 전경은 모서리에만 배치)
+
+| ① 1점 투시 배경 (`bg_tunnel_raw`) | ② 가운데가 뚫린 링 (`ring_films_raw`) |
+| :---: | :---: |
+| ![Step 1 Part BG](docs/process/step1_part_bg.jpg) | ![Step 1 Part Ring Green](docs/process/step1_part_ring_green.jpg) |
+| **③ 중앙 피사체 (`subject_camera_raw`)** | **④ 모서리 전경 와이프 (`fg_filmstrip_raw`)** |
+| ![Step 1 Part Hero Green](docs/process/step1_part_hero_green.jpg) | ![Step 1 Part FG Green](docs/process/step1_part_fg_green.jpg) |
+
+두 프리셋의 전체 그린스크린 원본 4종 세트(`assets/raw/` 기준)는 아래와 같습니다.
+
+| 🕰️ #2 시계탑 아틀리에 그린스크린 원본 4종 | 🎞️ #5 기억의 필름 아카이브 그린스크린 원본 4종 |
+| :---: | :---: |
+| ![Clockwork Raw Green Screen](docs/process/step1_raw_clockwork.jpg) | ![Film Archive Raw Green Screen](docs/process/step1_raw_film_archive.jpg) |
+
+---
+
+### Step 2 · 크로마키 배경 제거 & 초록 번짐(Despill) 처리
+[`scripts/prepare_assets.py`](scripts/prepare_assets.py)(Pure Pillow)가 `#00FF00` 초록 배경의 녹색 초과값(`g - max(r, b)`)을 계산해 부드러운 Smoothstep 알파 채널을 뽑고, 경계선의 초록 반사광(Spill)을 억제(Despill)한 뒤 완전 투명 픽셀(`alpha = 0`)의 RGB를 `0`으로 초기화해 1280×720 투명 RGBA PNG를 생성합니다.
+
+![Step 2 Chroma Key Before After](docs/process/step2_chromakey_before_after.jpg)
+
+---
+
+### Step 3 · 스크립트 근사 뎁스 맵 생성 (AI 뎁스 추정 미사용)
+AI 뎁스 모델 없이도 입체 돌출감을 주기 위해, `scripts/prepare_assets.py`가 **배경용 방사형 터널 그라디언트(`bg_depth.png`, 1점 투시 소실점=어둡고 멀게, 외곽=밝고 가깝게)**와 **피사체용 다중 반경 알파 블러 볼륨(`subject_depth.png`, 중심부 볼록하게)**을 계산해 그레이스케일 뎁스 맵을 만듭니다.
+
+![Step 3 Approximate Depth Maps](docs/process/step3_depth_maps.jpg)
+
+---
+
+### Step 4 · Three.js 2.5D Z축 배치 & 링 무한 연장 (Z-Stack)
+`src/presets.js`와 `src/main.js`가 추출된 레이어들을 3D 공간의 Z축 위에 배치합니다. 링 레이어는 **Z축 뒤쪽으로 10~11겹 다중 복제(Z-Stack)**하고 홀·짝 반대 방향 회전, `zRenderOrder(z)` 투명 정렬, `uDepthMap` 버텍스 변위, 거리 기반 9-tap DOF 블러를 셰이더(`src/shaders.js`)로 처리합니다.
+
+![Step 4 Z-Stack Architecture Diagram](docs/process/step4_z_stack_diagram.jpg)
+
+---
+
+### Step 5 · 10초 카메라 돌리 인 타임라인 & WebM 녹화
+카메라가 `z = +9.0`에서 시작해 중앙 피사체(`z = +2.0`) 옆을 스쳐 지나간 뒤 링 터널(`z = -1.2 ~ -34.0`) 깊숙한 곳(`z = -25.0`)까지 10초 동안 부드럽게 관통하며, `MediaRecorder(canvas.captureStream(...))`로 브라우저에서 즉시 `.webm` 영상으로 저장합니다.
+
+![Step 5 Timeline Progression](docs/process/step5_timeline_progression.jpg)
+
+---
+
 ## ✨ 기본 포함 2.5D 프리셋 2종
 
 1. **🕰️ `#2 시계탑 아틀리에 (Clockwork Atelier)`**
@@ -144,7 +193,8 @@ Airship-25d-depth-studio/
 │   └── film_archive/           # 기억의 필름 아카이브 RGBA 레이어 & 근사 뎁스 맵
 ├── docs/
 │   ├── prompts.md              # 기본 프리셋 파츠별 이미지 생성 프롬프트 8종
-│   └── previews/               # README 쇼케이스 스틸컷 · GIF · 10초 WebM 데모 영상
+│   ├── previews/               # README 쇼케이스 스틸컷 · GIF · 10초 WebM 데모 영상
+│   └── process/                # 그린스크린 원본 · 크로마키 전후 · 근사 뎁스 · Z축 구조도 · 타임라인 과정 이미지
 ├── scripts/
 │   └── prepare_assets.py       # 크로마키 배경 제거·디스필 및 근사 뎁스 맵 생성 유틸 (Pure Pillow)
 ├── .gitignore

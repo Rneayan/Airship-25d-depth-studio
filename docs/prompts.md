@@ -11,6 +11,8 @@
 
 ## #2 시계탑 아틀리에 (`clockwork`)
 
+![Clockwork Raw Green-Screen Layers](process/step1_raw_clockwork.jpg)
+
 ### `bg_tunnel_raw`
 
 ```text
@@ -36,6 +38,8 @@
 ```
 
 ## #5 기억의 필름 아카이브 (`film_archive`)
+
+![Film Archive Raw Green-Screen Layers](process/step1_raw_film_archive.jpg)
 
 ### `bg_tunnel_raw`
 
