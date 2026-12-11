@@ -435,11 +435,11 @@ async function loadPresetScene(presetId) {
 
 async function applyCustomScene() {
   if (state.customLayers.length === 0) return;
-  showLoading('커스텀 나노바나나 3 레이어를 3D 공간에 배치 중...');
+  showLoading('커스텀 레이어를 3D 공간에 배치 중...');
   state.isCustomActive = true;
   state.activeId = 'custom';
   updatePresetPills('custom');
-  sceneSubtitle.textContent = `커스텀 NB3 공간 · 업로드된 ${state.customLayers.length}개 레이어`;
+  sceneSubtitle.textContent = `커스텀 2.5D 공간 · 업로드된 ${state.customLayers.length}개 레이어`;
 
   try {
     clearSceneObjects();
@@ -718,7 +718,7 @@ function startRecording() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `nano-banana-depth-${state.activeId}.${ext}`;
+    a.download = `airship-25d-depth-${state.activeId}.${ext}`;
     document.body.appendChild(a);
     a.click();
     a.remove();

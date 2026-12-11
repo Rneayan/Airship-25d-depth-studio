@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Airship Nano Banana Depth Studio</title>
+  <title>Airship 2.5D Depth Studio</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -11,9 +11,9 @@
     <!-- Top Header Bar -->
     <header class="topbar">
       <div class="brand">
-        <span class="brand-badge">NB3</span>
+        <span class="brand-badge">2.5D</span>
         <div>
-          <h1>Airship Nano Banana Depth Studio</h1>
+          <h1>Airship 2.5D Depth Studio</h1>
           <p id="sceneSubtitle" class="subtitle">Clockwork Atelier · 역회전 톱니 터널 + 3D 뎁스 부유 비행선</p>
         </div>
       </div>
@@ -85,7 +85,7 @@
       <aside id="controlPanel" class="control-panel">
         <div class="panel-tabs">
           <button id="tabSpaceBtn" class="panel-tab active" data-tab="space">공간 · 카메라 설정</button>
-          <button id="tabCustomBtn" class="panel-tab" data-tab="custom">NB3 커스텀 업로더</button>
+          <button id="tabCustomBtn" class="panel-tab" data-tab="custom">커스텀 레이어 업로더</button>
         </div>
 
         <!-- Tab 1: Space & Shader Controls -->
@@ -146,7 +146,7 @@
           </div>
 
           <div class="info-card">
-            <h4>💡 작동 원리 (NB3 역산 재현)</h4>
+            <h4>💡 작동 원리 (2.5D 레이어 + 뎁스 터널)</h4>
             <p>
               투명 RGBA 레이어(전경·중경·터널 링)와 그레이스케일 뎁스 맵을 3D 공간의 Z축에 배치하고,
               후경 링을 Z축으로 다중 복제해 10초 동안 카메라가 관통하도록 설계했습니다.
@@ -157,12 +157,12 @@
           </div>
         </div>
 
-        <!-- Tab 2: Custom Nano Banana 3 Uploader -->
+        <!-- Tab 2: Custom RGBA Layer Uploader -->
         <div id="tabCustom" class="panel-body hidden">
           <div class="control-group">
-            <h3>나노바나나 3 레이어 업로드</h3>
+            <h3>투명 RGBA 레이어 업로드</h3>
             <p class="small-desc">
-              나노바나나 3에서 뽑은 투명 RGBA PNG 여러 장(배경·캐릭터·전경)을 올리면 3D 공간에 즉시 배치합니다.
+              나노바나나 3·Midjourney·GPT·포토샵 등 어떤 툴에서 만든 투명 RGBA PNG 여러 장(배경·링·캐릭터·전경)이든 올리면 3D 공간에 즉시 배치합니다.
             </p>
 
             <div id="dropLayers" class="dropzone">

@@ -1,27 +1,29 @@
-# Airship Nano Banana Depth Studio
+# Airship 2.5D Depth Studio
 
-**평면 AI 이미지 + 레이어(RGBA) + 뎁스 맵(Depth Map)을 Three.js / WebGL 3D 공간에 띄워, 10초짜리 입체 돌리-인(Dolly-in) 영상으로 만드는 로컬 웹 스튜디오입니다.**
+**평면 AI 이미지에서 분리한 RGBA 레이어와 뎁스 맵(Depth Map)을 Three.js / WebGL 3D 공간에 띄워, 10초짜리 2.5D 입체 돌리-인(Dolly-in) 영상으로 만드는 로컬 웹 스튜디오입니다.**
+
+> 💡 **만든 배경 (2.5D 원리 역산)**
+> Threads에서 화제가 된 나노바나나 3 레이어드 이미지의 깊이 연출을 보고 원리를 역산해, **특정 AI 모델(나노바나나 3)이 없어도** 어떤 툴에서 만든 투명 PNG 레이어든 로컬 브라우저에서 바로 2.5D 터널 영상으로 구현할 수 있도록 만들었습니다.
 
 > ⚠️ **먼저 알아두세요 (1장 자동 분리 AI 아님)**
-> 이 앱 자체에는 AI 이미지 모델이 내장되어 있지 않습니다. 평면 사진 1장을 넣으면 알아서 쪼개주는 도구가 아니라, **이미 분리된 투명 RGBA 레이어들(및 뎁스 맵)을 3D 공간에 띄워 카메라 워크·DOF·회전 연출을 입혀 10초 영상으로 렌더링해 주는 Three.js 스튜디오**입니다.
-> 1장 이미지를 레이어로 분리하는 작업은 먼저 **나노바나나 3(웹/Flow/AI Studio)**에서 뽑아오거나, 아래 **트랙 2(본인 API 연결)** / **트랙 3(Antigravity)** 방식을 이용해 주세요.
+> 이 앱 자체에는 AI 이미지 모델이 내장되어 있지 않습니다. 평면 사진 1장을 넣으면 알아서 쪼개주는 도구가 아니라, **이미 분리된 투명 RGBA 레이어들(및 선택적 뎁스 맵)을 3D 공간에 띄워 카메라 워크·DOF·회전 연출을 입혀 10초 영상으로 렌더링해 주는 Three.js 2.5D 스튜디오**입니다.
 >
-> 📌 **뎁스 맵에 대해**: 나노바나나 3는 장면의 깊이를 이해해 레이어를 분리하고, API에서는 뎁스·노멀 맵 추출도 지원합니다. 기본 프리셋의 `bg_depth.png`·`subject_depth.png`는 웹 사용자도 그대로 따라 할 수 있도록 `scripts/prepare_assets.py`가 1점 투시 그라디언트(배경)와 외곽선 기반 볼륨(피사체)으로 계산한 근사 뎁스 맵입니다.
+> 📌 **기본 프리셋의 뎁스 맵에 대해**: `assets/` 안의 `bg_depth.png`·`subject_depth.png`는 AI 모델이 추정한 뎁스가 아니라, 웹 사용자도 똑같이 재현할 수 있도록 `scripts/prepare_assets.py`가 1점 투시 방사형 그라디언트(배경)와 외곽선 볼륨 블러(피사체)로 계산해 만든 근사 뎁스 맵입니다.
 
 빌드 도구·백엔드·API 키 없이 **순수 정적 HTML / CSS / ES Module JS(Three.js r170 내장)** 로만 동작하므로 로컬에서 바로 열거나 GitHub Pages로 원클릭 배포할 수 있습니다.
 
 ---
 
-## 🎬 예시 결과물 미리보기 (Preview Showcase)
+## 🎬 예시 결과물 미리보기 (2.5D Preview Showcase)
 
 두 가지 기본 프리셋(`#2 시계탑 아틀리에`, `#5 기억의 필름 아카이브`)의 실제 Three.js WebGL 10초 렌더링 결과물입니다.
 
 | 🕰️ #2 시계탑 아틀리에 (Clockwork Atelier) | 🎞️ #5 기억의 필름 아카이브 (Memory Film Archive) |
 | :---: | :---: |
 | ![Clockwork Atelier Preview](docs/previews/clockwork_preview.gif) | ![Memory Film Archive Preview](docs/previews/film_archive_preview.gif) |
-| [🎬 10초 풀 HD 영상 보기 (`clockwork_demo.webm`)](docs/previews/clockwork_demo.webm) | [🎬 10초 풀 HD 영상 보기 (`film_archive_demo.webm`)](docs/previews/film_archive_demo.webm) |
+| [🎬 10초 HD(720p) 영상 보기 (`clockwork_demo.webm`)](docs/previews/clockwork_demo.webm) | [🎬 10초 HD(720p) 영상 보기 (`film_archive_demo.webm`)](docs/previews/film_archive_demo.webm) |
 
-### 📐 입력 RGBA 레이어 → 3D 씬 합성 비교
+### 📐 파츠별 입력 RGBA 레이어 → 2.5D 씬 합성 비교
 
 | 구분 | 🕰️ #2 시계탑 아틀리에 | 🎞️ #5 기억의 필름 아카이브 |
 | :--- | :---: | :---: |
@@ -29,16 +31,16 @@
 | **00.0s 오프닝 컷 (출력)** | ![Clockwork Hero](docs/previews/clockwork_hero.png) | ![Film Archive Hero](docs/previews/film_archive_hero.png) |
 | **06.5s 터널 심부 컷 (출력)** | ![Clockwork Tunnel](docs/previews/clockwork_tunnel.png) | ![Film Archive Tunnel](docs/previews/film_archive_tunnel.png) |
 
-> 기본 프리셋 2종은 **나노바나나 3**(Antigravity 이미지 생성)로 배경·링·피사체·전경 4장을 파츠별로 생성했습니다(링·피사체·전경은 초록 크로마키 배경). 이후 `scripts/prepare_assets.py`로 투명 RGBA PNG와 근사 뎁스 맵을 만들었습니다. 실제 생성 프롬프트는 [`docs/prompts.md`](docs/prompts.md)에 있습니다.
+> 기본 프리셋 2종은 Antigravity 내장 이미지 생성기(내부 모델명 미노출, 나노바나나 3 전용 레이어 분리 미사용)로 배경·링·피사체·전경 4장을 **파츠별로 따로 생성**했습니다(링·피사체·전경은 초록 크로마키 배경). 이후 `scripts/prepare_assets.py`로 투명 RGBA PNG와 근사 뎁스 맵을 만들었습니다. 실제 생성 프롬프트 8종은 [`docs/prompts.md`](docs/prompts.md)에 있습니다. *(참고: 미리보기 `.webm` 영상은 1280×720 30fps로 캡처했고, 앱 상단의 녹화 버튼은 브라우저 지원 시 최대 60fps 1280×720으로 저장됩니다.)*
 
 ---
 
-## ✨ 기본 포함 프리셋 2종
+## ✨ 기본 포함 2.5D 프리셋 2종
 
 1. **🕰️ `#2 시계탑 아틀리에 (Clockwork Atelier)`**
-   - 스테인드글라스 시계탑 터널 배경 + Z축 교차 역회전(홀/짝 반대 방향) 황동 톱니바퀴 링 + 볼륨 뎁스 맵이 입혀진 탐색 비행선 + 전경 도면 와이프 + 황금빛 먼지 파티클
+   - 스테인드글라스 시계탑 터널 배경 + Z축 교차 역회전(홀/짝 반대 방향) 황동 톱니바퀴 링 + 근사 볼륨 뎁스 맵이 입혀진 탐색 비행선 + 전경 도면 와이프 + 황금빛 먼지 파티클
 2. **🎞️ `#5 기억의 필름 아카이브 (Memory Film Archive)`**
-   - 따뜻한 종이 소용돌이 터널 배경 + 35mm 필름 스트립·폴라로이드·빈티지 티켓 나선 링 + 볼륨 뎁스 맵이 입혀진 사진가 캐릭터 + 필름 그레인 & 빛샘(Light Leak) 셰이더
+   - 따뜻한 종이 소용돌이 터널 배경 + 35mm 필름 스트립·폴라로이드·빈티지 티켓 나선 링 + 근사 볼륨 뎁스 맵이 입혀진 사진가 캐릭터 + 필름 그레인 & 빛샘(Light Leak) 셰이더
 
 ---
 
@@ -50,19 +52,19 @@
 - **듀얼 카메라 모드**:
   - **자동 돌리 인 (10s)**: `00.0s → 10.0s` 시네마틱 카메라 전진 + 동적 포커스 이동 + 타임라인 스크러버
   - **마우스 패럴랙스**: 마우스로 시점 틸트 & 휠로 Z축 직접 탐험
-- **🧩 NB3 커스텀 업로더**: 어떤 툴에서 뽑았든 투명 RGBA PNG 여러 장과 선택적 뎁스 맵 PNG를 올려 즉시 3D 공간으로 렌더링
-- **🔴 원클릭 10초 영상 녹화**: `1280×720 (16:9) · 60fps` 캔버스를 녹화해 `.webm` 파일로 자동 다운로드
+- **🧩 커스텀 레이어 업로더**: 어떤 툴에서 뽑았든 투명 RGBA PNG 여러 장과 선택적 뎁스 맵 PNG를 올려 즉시 2.5D 공간으로 렌더링
+- **🔴 원클릭 10초 영상 녹화**: `1280×720 (16:9)` 캔버스를 녹화해 `.webm` 파일로 자동 다운로드
 
 ---
 
 ## 📖 사용법 — 내 스타일대로 3가지 트랙
 
 ### 트랙 1 · 웹에서 이미지 뽑는 분 (코드 · API 키 0% 필요)
-Gemini 웹 / Google AI Studio / Google Flow / Midjourney 등 평소 쓰시는 **웹 이미지 생성기**만 있어도 바로 쓸 수 있습니다.
+Gemini 웹 / Google AI Studio / Google Flow / Midjourney / GPT 등 평소 쓰시는 **웹 이미지 생성기**만 있어도 바로 2.5D 영상을 만들 수 있습니다.
 
 1. **16:9 레이어 3~4장 준비하기 (두 가지 방법 중 선택)**
-   - **방법 A · 나노바나나 3(웹/Flow/AI Studio) 사용자**: 이미지 1장을 만든 뒤 나노바나나 3에게 레이어 분리를 시킵니다. 나노바나나 3가 장면의 앞뒤 깊이를 이해해 배경·링·피사체·전경을 투명 RGBA PNG로 나눠 주는 게 이 워크플로의 핵심입니다. 뎁스 맵은 선택 사항입니다. 나노바나나 3 API로 뎁스 맵을 함께 뽑거나, 기본 프리셋처럼 `scripts/prepare_assets.py`로 만들 수 있습니다.
-   - **방법 B · 파츠별 생성 (나노바나나 3·Midjourney 등)**: 아예 파츠별로 16:9 이미지를 따로 생성한 뒤 포토샵·무료 누끼 웹 툴로 배경을 투명 PNG로 지워서 준비합니다. 초록(#00FF00) 단색 배경으로 생성했다면 `scripts/prepare_assets.py`로 투명 PNG와 뎁스 맵까지 한 번에 만들 수 있습니다. 기본 프리셋도 이 방법으로 나노바나나 3에서 만들었습니다. 프롬프트 예시는 [`docs/prompts.md`](docs/prompts.md)를 참고하세요.
+   - **방법 A · 나노바나나 3 등 레이어 분리 지원 툴 사용자**: 이미지 1장을 만든 뒤 장면의 앞뒤 깊이를 기준으로 배경·링·피사체·전경 RGBA PNG 레이어로 분리해 다운로드합니다. (뎁스 맵은 선택 사항이며, 없어도 2.5D 배치만으로 동작하거나 `scripts/prepare_assets.py`로 근사 뎁스 맵을 만들 수 있습니다.)
+   - **방법 B · 파츠별 생성 (Midjourney·GPT·일반 이미지 생성기 등)**: 아예 파츠별로 16:9 이미지를 따로 생성한 뒤 포토샵·무료 누끼 웹 툴로 배경을 투명 PNG로 지워서 준비합니다. 초록(`#00FF00`) 단색 배경으로 생성했다면 `scripts/prepare_assets.py`로 투명 PNG와 근사 뎁스 맵까지 한 번에 만들 수 있습니다. 프롬프트 예시는 [`docs/prompts.md`](docs/prompts.md)를 참고하세요.
      - `배경 터널`: 1점 투시로 깊숙이 들어가는 배경 1장
      - `링/아치 레이어`: 가운데가 크게 뚫린 원형 소용돌이/프레임 1장 (투명 PNG)
      - `중앙 피사체`: 카메라 앞에 떠 있을 주인공/오브젝트 1장 (투명 PNG)
@@ -81,9 +83,9 @@ Gemini 웹 / Google AI Studio / Google Flow / Midjourney 등 평소 쓰시는 **
 
 ---
 
-### 트랙 2 · 본인 API로 나노바나나 3 직접 연결하기 (선택 / 개발자용)
+### 트랙 2 · 본인 API로 자동 생성 연결하기 (선택 / 개발자용)
 - 이 저장소는 보안상 **API 키나 백엔드 서버가 전혀 없는 100% 정적 앱**입니다.
-- 앱 안에서 버튼 한 번으로 나노바나나 3 API로 레이어 분리와 뎁스·노멀 맵 추출까지 자동화하고 싶다면, **각자 본인 Gemini API 키 또는 간단한 프록시 백엔드**를 연결해 `src/main.js`의 업로더/프리셋 로더에 붙여서 확장해 주세요.
+- 앱 안에서 버튼 한 번으로 이미지 생성·레이어 분리까지 자동화하고 싶다면, **각자 본인 이미지 생성 API 키 또는 간단한 프록시 백엔드**를 연결해 `src/main.js`의 업로더/프리셋 로더에 붙여서 확장해 주세요.
 - ⚠️ **주의**: 공개 GitHub Pages로 배포할 경우 프론트엔드 코드에 개인 API 키를 하드코딩하지 마세요.
 
 ---
@@ -92,12 +94,12 @@ Gemini 웹 / Google AI Studio / Google Flow / Midjourney 등 평소 쓰시는 **
 직접 누끼를 따거나 API를 붙이기 귀찮다면, 이 폴더를 **Antigravity**에 열어두고 말로 시키시는 게 제일 빠릅니다.
 
 #### 복붙해서 바로 써먹는 Antigravity 프롬프트 예시
-- **새 테마 프리셋 통째로 추가하기**:
-  > *"이 프로젝트 구조(`src/presets.js`, `assets/`) 그대로 '심해에 잠긴 빈티지 지하철 객실 & 발광 해파리' 프리셋 추가해 줘. 레이어 4장 생성해서 `scripts/prepare_assets.py`로 투명 PNG랑 뎁스 맵 뽑고 상단 프리셋 버튼에 붙여 줘."*
+- **새 2.5D 테마 프리셋 통째로 추가하기**:
+  > *"이 프로젝트 구조(`src/presets.js`, `assets/`) 그대로 '심해에 잠긴 빈티지 지하철 객실 & 발광 해파리' 프리셋 추가해 줘. 레이어 4장 생성해서 `scripts/prepare_assets.py`로 투명 PNG랑 근사 뎁스 맵 뽑고 상단 프리셋 버튼에 붙여 줘."*
 - **카메라 모션 & 숏폼(9:16) 모드 추가하기**:
   > *"`src/main.js`의 자동 돌리 인 카메라에 초반 2초 정지 줌인과 마지막 3초 Z축 회전 효과를 넣고, 세로형 숏폼(9:16, 1080×1920) 토글도 추가해 줘."*
 - **내가 웹에서 뽑아온 크로마키 이미지 자동 변환하기**:
-  > *"`scripts/prepare_assets.py`로 내가 `assets/raw/my_scene/`에 넣어둔 초록 배경 이미지들을 1280×720 투명 RGBA PNG와 뎁스 맵으로 변환하고 새 프리셋으로 등록해 줘."*
+  > *"`scripts/prepare_assets.py`로 내가 `assets/raw/my_scene/`에 넣어둔 초록 배경 이미지들을 1280×720 투명 RGBA PNG와 근사 뎁스 맵으로 변환하고 새 프리셋으로 등록해 줘."*
 
 ---
 
@@ -117,7 +119,7 @@ npx serve . -l 8765
 브라우저에서 `http://localhost:8765` 로 접속하세요.
 
 ### 2. GitHub Pages로 온라인 데모 띄우기
-1. 이 저장소를 GitHub(`Airship-Nano-Banana-Depth-Studio`)에 푸시합니다.
+1. 이 저장소를 GitHub(`Airship-25d-depth-studio`)에 푸시합니다.
 2. GitHub 저장소의 **Settings → Pages → Build and deployment** 에서
    - Source: `Deploy from a branch`
    - Branch: `main` / `/ (root)` 선택 후 저장합니다.
@@ -128,7 +130,7 @@ npx serve . -l 8765
 ## 📁 프로젝트 구조
 
 ```text
-Airship-Nano-Banana-Depth-Studio/
+Airship-25d-depth-studio/
 ├── index.html                  # 메인 UI 레이아웃 (16:9 스테이지 + 컨트롤 패널)
 ├── style.css                   # 다크 시네마 스튜디오 스타일
 ├── src/
@@ -138,13 +140,13 @@ Airship-Nano-Banana-Depth-Studio/
 ├── vendor/
 │   └── three.module.min.js     # Three.js r170 번들 (오프라인/로컬 실행용)
 ├── assets/
-│   ├── clockwork/              # 시계탑 아틀리에 RGBA 레이어 & 뎁스 맵
-│   └── film_archive/           # 기억의 필름 아카이브 RGBA 레이어 & 뎁스 맵
+│   ├── clockwork/              # 시계탑 아틀리에 RGBA 레이어 & 근사 뎁스 맵
+│   └── film_archive/           # 기억의 필름 아카이브 RGBA 레이어 & 근사 뎁스 맵
 ├── docs/
 │   ├── prompts.md              # 기본 프리셋 파츠별 이미지 생성 프롬프트 8종
 │   └── previews/               # README 쇼케이스 스틸컷 · GIF · 10초 WebM 데모 영상
 ├── scripts/
-│   └── prepare_assets.py       # 크로마키 배경 제거·디스필 및 뎁스 맵 생성 유틸 (Pure Pillow)
+│   └── prepare_assets.py       # 크로마키 배경 제거·디스필 및 근사 뎁스 맵 생성 유틸 (Pure Pillow)
 ├── .gitignore
 ├── LICENSE
 └── README.md
@@ -156,7 +158,7 @@ Airship-Nano-Banana-Depth-Studio/
 
 - **Three.js `r170`** (`WebGLRenderer`, 커스텀 GLSL `ShaderMaterial`)
 - **Vanilla ES Modules** (프레임워크·번들러 없음)
-- **MediaRecorder API** (`canvas.captureStream(60)`)
+- **MediaRecorder API** (`canvas.captureStream`)
 - **Python 3 + Pillow** (`scripts/prepare_assets.py`)
 
 ## 📄 라이선스
