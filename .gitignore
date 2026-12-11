@@ -1,0 +1,20 @@
+# Raw chroma-key source images (final RGBA + depth maps live in assets/clockwork & assets/film_archive)
+assets/raw/
+
+# OS & Editor
+.DS_Store
+Icon?
+Icon*
+Thumbs.db
+
+# Logs & Recorded Video Outputs (keep docs/previews demo videos tracked)
+*.log
+*.webm
+*.mp4
+!docs/previews/*.webm
+!docs/previews/*.mp4
+
+# Python cache & virtualenvs
+__pycache__/
+*.pyc
+.venv/

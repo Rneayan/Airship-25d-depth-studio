@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Airship Nano Banana Depth Studio</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">NB3</span>
+        <div>
+          <h1>Airship Nano Banana Depth Studio</h1>
+          <p id="sceneSubtitle" class="subtitle">Clockwork Atelier · 역회전 톱니 터널 + 3D 뎁스 부유 비행선</p>
+        </div>
+      </div>
+
+      <div class="preset-pills" role="tablist" aria-label="Scene Presets">
+        <button id="btnPresetClockwork" class="pill active" data-preset="clockwork">
+          🕰️ #2 시계탑 아틀리에
+        </button>
+        <button id="btnPresetFilm" class="pill" data-preset="film_archive">
+          🎞️ #5 기억의 필름 아카이브
+        </button>
+        <button id="btnModeCustom" class="pill" data-preset="custom">
+          🧩 커스텀 레이어 업로드
+        </button>
+      </div>
+
+      <div class="header-actions">
+        <button id="btnRecord" class="btn-record" title="0초부터 10초까지 16:9 60fps 영상으로 녹화 및 다운로드">
+          <span class="rec-dot"></span>
+          <span id="btnRecordLabel">10초 영상 녹화</span>
+        </button>
+        <button id="btnTogglePanel" class="btn-ghost" title="컨트롤 패널 접기/펼치기">
+          패널 숨기기
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- 16:9 Stage Area -->
+      <section class="stage-wrap">
+        <div class="stage-frame" id="stageFrame">
+          <canvas id="glCanvas" width="1280" height="720"></canvas>
+
+          <!-- Loading Overlay -->
+          <div id="loadingOverlay" class="loading-overlay">
+            <div class="spinner"></div>
+            <p id="loadingText">레이어 자산과 뎁스 맵을 불러오는 중...</p>
+          </div>
+
+          <!-- Recording HUD -->
+          <div id="recHud" class="rec-hud hidden">
+            <span class="rec-pulse"></span>
+            <span id="recHudText">REC 00.0s / 10.0s</span>
+          </div>
+
+          <!-- Bottom Camera & Timeline Overlay -->
+          <div class="timeline-bar">
+            <button id="btnPlayPause" class="btn-icon" title="재생 / 일시정지">❚❚</button>
+            <button id="btnRestart" class="btn-icon" title="처음(0.0s)으로">↺</button>
+
+            <div class="scrubber-wrap">
+              <input id="timelineSlider" type="range" min="0" max="10" step="0.02" value="0" />
+              <div class="time-labels">
+                <span id="timeCurrent">00.0s</span>
+                <span class="time-sep">/ 10.0s</span>
+              </div>
+            </div>
+
+            <div class="cam-mode-group" role="group" aria-label="Camera Mode">
+              <button class="cam-btn active" data-cam="auto">자동 돌리 인</button>
+              <button class="cam-btn" data-cam="parallax">마우스 패럴랙스</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Control Rail -->
+      <aside id="controlPanel" class="control-panel">
+        <div class="panel-tabs">
+          <button id="tabSpaceBtn" class="panel-tab active" data-tab="space">공간 · 카메라 설정</button>
+          <button id="tabCustomBtn" class="panel-tab" data-tab="custom">NB3 커스텀 업로더</button>
+        </div>
+
+        <!-- Tab 1: Space & Shader Controls -->
+        <div id="tabSpace" class="panel-body">
+          <div class="control-group">
+            <h3>깊이 · 터널 구조</h3>
+
+            <label class="slider-row">
+              <div class="slider-head">
+                <span>뎁스 입체 강도 (Depth Displacement)</span>
+                <strong id="valDepth">1.55</strong>
+              </div>
+              <input id="ctrlDepth" type="range" min="0" max="3.0" step="0.05" value="1.55" />
+            </label>
+
+            <label class="slider-row">
+              <div class="slider-head">
+                <span>터널 링 반복 수 (Z-Stack Rings)</span>
+                <strong id="valRings">10</strong>
+              </div>
+              <input id="ctrlRings" type="range" min="4" max="14" step="1" value="10" />
+            </label>
+
+            <label class="slider-row">
+              <div class="slider-head">
+                <span>링 회전 속도</span>
+                <strong id="valRotSpeed">1.00x</strong>
+              </div>
+              <input id="ctrlRotSpeed" type="range" min="-2.0" max="2.0" step="0.05" value="1.0" />
+            </label>
+
+            <label class="toggle-row">
+              <span>교차 역회전 (홀/짝 반대 방향)</span>
+              <input id="ctrlCounterRotate" type="checkbox" checked />
+            </label>
+          </div>
+
+          <div class="control-group">
+            <h3>광학 · 시네마틱 효과</h3>
+
+            <label class="slider-row">
+              <div class="slider-head">
+                <span>피사계 심도 블러 (DOF)</span>
+                <strong id="valDof">0.58</strong>
+              </div>
+              <input id="ctrlDof" type="range" min="0" max="1.0" step="0.02" value="0.58" />
+            </label>
+
+            <label class="toggle-row">
+              <span>공간 부유 먼지 파티클</span>
+              <input id="ctrlParticles" type="checkbox" checked />
+            </label>
+
+            <label class="toggle-row">
+              <span>필름 그레인 &amp; 빛샘(Light Leak)</span>
+              <input id="ctrlGrain" type="checkbox" checked />
+            </label>
+          </div>
+
+          <div class="info-card">
+            <h4>💡 작동 원리 (NB3 역산 재현)</h4>
+            <p>
+              투명 RGBA 레이어(전경·중경·터널 링)와 그레이스케일 뎁스 맵을 3D 공간의 Z축에 배치하고,
+              후경 링을 Z축으로 다중 복제해 10초 동안 카메라가 관통하도록 설계했습니다.
+            </p>
+            <p class="hint">
+              <strong>마우스 패럴랙스 모드</strong>에서는 마우스 이동으로 시점을 비틀고, 휠로 직접 Z축을 탐험할 수 있습니다.
+            </p>
+          </div>
+        </div>
+
+        <!-- Tab 2: Custom Nano Banana 3 Uploader -->
+        <div id="tabCustom" class="panel-body hidden">
+          <div class="control-group">
+            <h3>나노바나나 3 레이어 업로드</h3>
+            <p class="small-desc">
+              나노바나나 3에서 뽑은 투명 RGBA PNG 여러 장(배경·캐릭터·전경)을 올리면 3D 공간에 즉시 배치합니다.
+            </p>
+
+            <div id="dropLayers" class="dropzone">
+              <input id="inputLayers" type="file" accept="image/png,image/webp,image/jpeg" multiple hidden />
+              <strong>+ RGBA 레이어 PNG 추가</strong>
+              <span>클릭하거나 파일을 여기로 드래그하세요 (여러 장 가능)</span>
+            </div>
+
+            <div id="dropDepth" class="dropzone dropzone-sm">
+              <input id="inputDepth" type="file" accept="image/png,image/webp,image/jpeg" hidden />
+              <strong id="depthLabel">+ 선택: 뎁스 맵 PNG (Depth Map)</strong>
+              <span>선택한 레이어 또는 중앙 피사체에 3D 변위를 입힙니다</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="list-head">
+              <h3>업로드된 레이어 (<span id="customLayerCount">0</span>)</h3>
+              <button id="btnClearCustom" class="btn-tiny">비우기</button>
+            </div>
+            <div id="customLayerList" class="layer-list">
+              <div class="empty-list">아직 업로드된 레이어가 없습니다.</div>
+            </div>
+            <button id="btnApplyCustom" class="btn-primary" disabled>
+              커스텀 2.5D 공간 렌더링하기
+            </button>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
